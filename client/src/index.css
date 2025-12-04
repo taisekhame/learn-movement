@@ -39,19 +39,18 @@
 
 :root {
   /* Movement Brand: Black & Yellow */
-  /* Using a stark, high contrast theme */
+  /* Primary Yellow: #FAFF00 (Neon/Volt) */
   
-  --background: 0 0% 4%; /* Very dark grey/black #0a0a0a */
-  --foreground: 0 0% 100%;
+  --background: 0 0% 0%; /* Pure Black */
+  --foreground: 0 0% 100%; /* White */
   
-  --card: 0 0% 7%; /* #121212 */
+  --card: 0 0% 5%; /* Very dark grey for cards */
   --card-foreground: 0 0% 100%;
   
-  --popover: 0 0% 7%;
+  --popover: 0 0% 5%;
   --popover-foreground: 0 0% 100%;
   
-  /* Movement Yellow: Vibrant, Electric */
-  --primary: 64 100% 50%; /* #FAFF00 */
+  --primary: 61 100% 50%; /* #FAFF00 - The Movement Yellow */
   --primary-foreground: 0 0% 0%; /* Black text on yellow */
   
   --secondary: 0 0% 15%;
@@ -60,19 +59,19 @@
   --muted: 0 0% 15%;
   --muted-foreground: 0 0% 60%;
   
-  --accent: 0 0% 15%;
-  --accent-foreground: 64 100% 50%; /* Yellow text on accent */
+  --accent: 61 100% 50%; /* Yellow accent */
+  --accent-foreground: 0 0% 0%;
   
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
 
   --border: 0 0% 20%;
   --input: 0 0% 20%;
-  --ring: 64 100% 50%;
+  --ring: 61 100% 50%;
   
   --radius: 0px; /* Sharp corners for brutalist look */
   
-  --chart-1: 64 100% 50%;
+  --chart-1: 61 100% 50%;
   --chart-2: 0 0% 100%;
   --chart-3: 0 0% 50%;
   --chart-4: 43 74% 66%;
@@ -80,17 +79,16 @@
 }
 
 .dark {
-  /* Dark mode is the default/only mode really for this brand */
-  --background: 0 0% 4%;
+  --background: 0 0% 0%;
   --foreground: 0 0% 100%;
   
-  --card: 0 0% 7%;
+  --card: 0 0% 5%;
   --card-foreground: 0 0% 100%;
   
-  --popover: 0 0% 7%;
+  --popover: 0 0% 5%;
   --popover-foreground: 0 0% 100%;
   
-  --primary: 64 100% 50%;
+  --primary: 61 100% 50%;
   --primary-foreground: 0 0% 0%;
   
   --secondary: 0 0% 15%;
@@ -99,15 +97,15 @@
   --muted: 0 0% 15%;
   --muted-foreground: 0 0% 60%;
   
-  --accent: 0 0% 15%;
-  --accent-foreground: 64 100% 50%;
+  --accent: 61 100% 50%;
+  --accent-foreground: 0 0% 0%;
   
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
   
   --border: 0 0% 20%;
   --input: 0 0% 20%;
-  --ring: 64 100% 50%;
+  --ring: 61 100% 50%;
 }
 
 @layer base {
@@ -119,16 +117,28 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-sans tracking-tight font-bold;
+    @apply font-sans tracking-tight font-bold uppercase; /* Uppercase headers for impact */
+  }
+  /* Make buttons uppercase and bold by default */
+  button {
+    @apply font-bold uppercase tracking-wide;
   }
 }
 
 @layer utilities {
   .text-gradient {
-    @apply text-primary; /* No gradient, just solid yellow for Movement brand */
+    @apply text-primary; /* Solid yellow */
   }
   
   .glass-card {
-    @apply bg-card border border-border;
+    @apply bg-black border border-border hover:border-primary transition-colors duration-300;
+  }
+  
+  .brutalist-shadow {
+    box-shadow: 4px 4px 0px 0px var(--color-primary);
+  }
+  
+  .brutalist-border {
+    @apply border-2 border-primary;
   }
 }

@@ -7,32 +7,32 @@ import { Lesson } from "@/lib/types";
 
 export function LessonCard({ lesson }: { lesson: Lesson }) {
   const difficultyColor = {
-    Beginner: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100",
-    Intermediate: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100",
-    Advanced: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100",
+    Beginner: "border-green-500 text-green-500",
+    Intermediate: "border-yellow-500 text-yellow-500",
+    Advanced: "border-red-500 text-red-500",
   };
 
   return (
-    <Card className="group hover:border-primary/50 transition-all duration-300 hover:shadow-lg overflow-hidden">
-      <CardHeader>
-        <div className="flex justify-between items-start mb-2">
-          <Badge variant="secondary" className={difficultyColor[lesson.difficulty]}>
+    <Card className="group bg-card border border-border hover:border-primary transition-all duration-300 rounded-none overflow-hidden flex flex-col h-full">
+      <CardHeader className="pb-4">
+        <div className="flex justify-between items-start mb-4">
+          <Badge variant="outline" className={`${difficultyColor[lesson.difficulty]} rounded-none uppercase text-xs tracking-wider bg-transparent font-bold px-2 py-1`}>
             {lesson.difficulty}
           </Badge>
-          {lesson.completed && <CheckCircle2 className="h-5 w-5 text-green-500" />}
+          {lesson.completed && <CheckCircle2 className="h-5 w-5 text-primary" />}
         </div>
-        <CardTitle className="group-hover:text-primary transition-colors">{lesson.title}</CardTitle>
-        <CardDescription className="line-clamp-2">{lesson.description}</CardDescription>
+        <CardTitle className="group-hover:text-primary transition-colors text-2xl font-bold uppercase">{lesson.title}</CardTitle>
+        <CardDescription className="text-gray-400 line-clamp-2 mt-2">{lesson.description}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-center text-sm text-muted-foreground">
-          <Clock className="h-4 w-4 mr-1" />
+      <CardContent className="mt-auto pb-4">
+        <div className="flex items-center text-sm text-gray-500 font-mono">
+          <Clock className="h-4 w-4 mr-2" />
           {lesson.duration}
         </div>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="pt-0">
         <Link href={`/learn/${lesson.id}`} className="w-full">
-          <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+          <Button className="w-full bg-secondary text-white hover:bg-primary hover:text-black rounded-none uppercase font-bold tracking-wide transition-colors border border-border group-hover:border-primary">
             Start Lesson <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </Link>
