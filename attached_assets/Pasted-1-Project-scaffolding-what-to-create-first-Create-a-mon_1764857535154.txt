@@ -1,0 +1,282 @@
+1. Project scaffolding (what to create first)
+
+Create a mono-repo or two repos:
+
+learnmovement-frontend (Next.js + Tailwind)
+
+learnmovement-backend (Node/Express or Next API routes)
+
+learnmovement-starters (GitHub repo with templates & Replit templates)
+
+Add READMEs, CONTRIBUTING, MIT license
+
+CI: simple GitHub Actions for linting + deploy to Vercel (frontend) and Vercel functions / Heroku /Fly for backend
+
+Branching model: main, dev, feature branches
+
+2. Starter kits & Move smart contracts (core value)
+
+Goal: clean, copy/paste Move modules + deploy scripts that run in Replit.
+
+Tasks
+
+Pick a folder structure for learnmovement-starters:
+
+/basics/hello_move/
+/token/erc20_like/
+/nft/basic_nft/
+/counter/
+/fullstack/react-movement/
+/scripts/publish.sh
+/README.md
+
+
+For each starter:
+
+Write a well-commented Move module (clear top comments explaining each part)
+
+Add a deploy script (bash / move-cli script / Python) that:
+
+Compiles if necessary
+
+Publishes to Movement Testnet via the SDK or REST (abstracted as publish.sh <account>). If Movement SDK differs, keep the script modular.
+
+Include a README with step-by-step instructions and a single example to run (so Replit users know what to do).
+
+Create Replit templates from these starter folders (Replit UI: import GitHub repo and make a template). Each template should:
+
+Preinstall any SDK dependencies
+
+Provide a run button that executes the deploy script (in test mode)
+
+Include env var instructions (or a small local wallet helper for testnets)
+
+Deliverables
+
+4–6 high-quality Move starter modules
+
+Replit templates for each starter
+
+3. Frontend architecture & components
+
+Tech: Next.js (app dir or pages), Tailwind CSS, Monaco or Prism only for static snippets — but use Replit embed for live editing.
+
+Key pages & components
+
+pages/ or app/
+
+/ — Landing / Hero
+
+/learn — Course index
+
+/learn/[slug] — Lesson viewer (content + Replit embed)
+
+/starters — starter kit gallery
+
+/playground — embedded Replit / example
+
+/testnet-tools — deploy UI & transaction viewer
+
+/about, /docs
+
+Components:
+
+TopNav, HeroCard, LessonCard, StarterCard, LessonContent, ReplitEmbed, DeployForm, TransactionFeed, ProgressTracker
+
+Data for lessons:
+
+Store lessons as markdown files (/content/lessons/*.md) with frontmatter: title, difficulty, starter_template_id
+
+Render with a markdown renderer (next-mdx or remark) for code snippets and inline docs
+
+Lesson page layout
+
+Left column: rendered markdown lesson (scrollable)
+
+Right column: ReplitEmbed iframe + toolbar: Open in Replit, Reset to template, Copy code, Deploy to Testnet (calls backend)
+
+Replit embed
+
+Use Replit’s embed URL for templates and passing ?embed=true
+
+Provide a fallback button Open in Replit which opens the template in a new tab
+
+4. Backend & Testnet integration
+
+Goal: provide light API endpoints to help with deploy flow and to optionally create Replit projects via the Replit API.
+
+Suggested stack
+
+Node.js + Express or Next.js API routes
+
+Minimal DB: JSON files or Supabase if you want user progress saved
+
+Authentication: optional for MVP — rely on Replit + wallet connections
+
+APIs to build
+
+GET /api/lessons — list lessons (or static via next)
+
+POST /api/deploy — backend-assisted deploy helper. This endpoint can:
+
+Accept a published Move module artifact or pointer to starter repo
+
+Interact with Movement Testnet RPC/SDK to submit a publish transaction (only if user supplies private key — avoid storing keys; recommend client-side signing or using embedded wallet)
+
+GET /api/tx/:hash — return tx status + decode logs
+
+POST /api/create-replit — optional: call Replit API to programmatically create a user's Replit workspace from your template (requires Replit API key)
+
+POST /api/save-progress — save user progress (if using accounts)
+
+Security
+
+Do not accept raw private keys on your server. If a server-assisted flow is necessary, use ephemeral keys or OAuth with Replit & instruct users to use embedded wallets (Privy etc).
+
+Use environment variables for API keys (Replit token, Movement testnet endpoints, any third-party keys)
+
+Rate limit endpoint that calls testnet
+
+5. Wallet & signing flows (for deploys)
+
+You have options — pick one or two for MVP:
+
+Embedded Wallet (Privy) — excellent for Web2 friendly onboarding. Allows users to create wallets in-app without key management.
+
+Demo deploys with privy.signTransaction() on client, then call Movement SDK send transaction.
+
+Browser wallet (if Movement has one) — use standard wallet connect flows.
+
+Local key in Replit — for Replit templates, include a test_account.json pattern (advise users to replace keys) — only for testnet and warn clearly.
+
+Recommendation: For hackathon demo, use Privy or Replit local account for testnet publishes; for production use client-side signing (never send private keys to server).
+
+6. Replit integration: detailed steps
+
+Create GitHub starter repo and push the starter kits.
+
+Create Replit templates by importing the repo on Replit and saving as a template. Ensure:
+
+run command compiles and shows instructions
+
+README shows how to change accounts
+
+Embed Replit in lesson pages:
+
+Use <iframe src="https://replit.com/@<user>/<template>?embed=true">
+
+Add “Open in Replit” link to open the template in a new tab
+
+(Optional) Auto-create Replit workspaces:
+
+Use Replit API to create new repls from your template for logged-in users
+
+Backend endpoint POST /api/replit-create proxies Replit calls
+
+Provide a shortcut to deploy from Replit:
+
+A script in the repl (e.g., publish.sh) that calls Movement SDK with local key or prompts user for private key/embedded wallet
+
+In README, document how users can deploy and where transaction outputs appear
+
+7. Dev workflow & automation
+
+Local dev: npm run dev for frontend, npm run dev:api for backend
+
+Linting: ESLint + Prettier
+
+Tests: Basic unit tests for helper utilities
+
+GitHub Actions:
+
+Lint on PRs
+
+Deploy to Vercel on main
+
+Releases: Tag demo builds and point Vercel preview URL to judges
+
+8. Testing & QA
+
+Unit test Move modules: simple compilation check (use Move compiler in CI)
+
+Integration tests: a scripted test that deploys a tiny module to testnet and asserts tx success (ephemeral keys)
+
+Manual QA: walkthrough lessons end-to-end with Replit embed → publish → show tx hash
+
+Cross-browser checks: ensure Replit embed works on Chrome & Firefox
+
+9. UX / Edge cases & failure modes
+
+If Replit embed blocked by browser, show fallback Open in Replit button
+
+If testnet RPC is down, show helpful error and queued retry
+
+Clear warnings about private keys — never encourage sharing keys
+
+Provide a “Reset workspace” step in the UI (link back to Replit template)
+
+10. Demo & judging checklist
+
+For hackathon demo make sure to prepare a script that shows:
+
+Landing page + quick course overview
+
+Open a lesson with Replit embed
+
+Edit code and run from Replit (live)
+
+Deploy to Movement Testnet (from Replit or via embedded wallet)
+
+Show transaction hash & explorer or in-app tx viewer
+
+Open starter kits & show “Open in Replit” workflow
+
+Explain monetization & roadmap briefly
+
+11. Monitoring, metrics & future features
+
+Track key metrics: starter template opens, lesson completions, successful testnet publishes, unique devs
+
+Future: analytics dashboard, premium starter kits, private lab environments, AI assistant to explain Move errors
+
+12. Checklist & prioritized todo (practical step list)
+
+Phase A — Week 0 (scaffold)
+
+ Create three repos (frontend, backend, starters)
+
+ Create basic Next.js app & Tailwind
+
+ Create starter repo & add 2 simple Move modules
+
+Phase B — Week 1 (starters + Replit)
+
+ Push starter kits to GitHub
+
+ Create Replit templates for each starter
+
+ Build lesson content for 3 lessons (markdown)
+
+Phase C — Week 2 (frontend MVP)
+
+ Build lesson list page, lesson renderer
+
+ Implement ReplitEmbed component
+
+ Build starter kits gallery
+
+Phase D — Week 3 (backend & testnet)
+
+ Implement /api/deploy shim (prepare for client-side signing)
+
+ Implement tx viewer
+
+ Integrate Privy or embedded wallet demo
+
+Phase E — Final (polish & demo)
+
+ Finish 6 lessons + 4 starters
+
+ Run end-to-end test, record demo
+
+ Prepare pitch & deploy to Vercel
