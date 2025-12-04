@@ -32,83 +32,82 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  
+  --font-sans: 'Sora', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 :root {
-  /* Light Mode - Technical & Clean */
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  /* Movement Brand: Black & Yellow */
+  /* Using a stark, high contrast theme */
   
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
+  --background: 0 0% 4%; /* Very dark grey/black #0a0a0a */
+  --foreground: 0 0% 100%;
   
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
+  --card: 0 0% 7%; /* #121212 */
+  --card-foreground: 0 0% 100%;
   
-  /* Primary - Electric Blue */
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 0 0% 100%;
   
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
+  /* Movement Yellow: Vibrant, Electric */
+  --primary: 64 100% 50%; /* #FAFF00 */
+  --primary-foreground: 0 0% 0%; /* Black text on yellow */
   
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 100%;
   
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 60%;
+  
+  --accent: 0 0% 15%;
+  --accent-foreground: 64 100% 50%; /* Yellow text on accent */
   
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 221 83% 53%;
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --ring: 64 100% 50%;
   
-  --radius: 0.5rem;
+  --radius: 0px; /* Sharp corners for brutalist look */
   
-  --chart-1: 12 76% 61%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
+  --chart-1: 64 100% 50%;
+  --chart-2: 0 0% 100%;
+  --chart-3: 0 0% 50%;
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
 }
 
 .dark {
-  /* Dark Mode - Deep Space */
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
+  /* Dark mode is the default/only mode really for this brand */
+  --background: 0 0% 4%;
+  --foreground: 0 0% 100%;
   
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 100%;
   
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 0 0% 100%;
   
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
+  --primary: 64 100% 50%;
+  --primary-foreground: 0 0% 0%;
   
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 100%;
   
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 60%;
   
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 0 0% 15%;
+  --accent-foreground: 64 100% 50%;
   
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
   
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 221 83% 53%;
-  
-  --chart-1: 220 70% 50%;
-  --chart-2: 160 60% 45%;
-  --chart-3: 30 80% 55%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 340 75% 55%;
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --ring: 64 100% 50%;
 }
 
 @layer base {
@@ -120,19 +119,16 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-sans tracking-tight;
-  }
-  pre, code {
-    @apply font-mono;
+    @apply font-sans tracking-tight font-bold;
   }
 }
 
 @layer utilities {
-  .glass-card {
-    @apply bg-card/50 backdrop-blur-md border border-border/50;
+  .text-gradient {
+    @apply text-primary; /* No gradient, just solid yellow for Movement brand */
   }
   
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-linear-to-r from-primary to-purple-500;
+  .glass-card {
+    @apply bg-card border border-border;
   }
 }
