@@ -4,7 +4,8 @@ export type Lesson = {
   description: string;
   difficulty: "Beginner" | "Intermediate" | "Advanced";
   duration: string;
-  content: string; // Markdown content
+  category: string;
+  content: string;
   completed?: boolean;
 };
 

@@ -2,19 +2,38 @@ import { Lesson, Starter } from "./types";
 
 export const mockLessons: Lesson[] = [
   {
+    id: "intro-movement",
+    title: "Introduction to Movement",
+    description: "What is Movement and why build on it?",
+    difficulty: "Beginner",
+    duration: "5 min",
+    category: "Getting Started",
+    content: `
+# Introduction to Movement
+
+Movement is a network of Move-based blockchains capable of high throughput and native composability.
+
+## Why Move?
+
+Move is designed for:
+- **Safety**: Resource safety is enforced at the bytecode level.
+- **Performance**: Parallel execution via Block-STM.
+- **Developer Experience**: First-class assets and distinct types.
+
+In this course, we will take you from zero to deploying your first smart contract on Movement.
+    `
+  },
+  {
     id: "hello-move",
     title: "Hello Move",
-    description: "Your first steps in the Move language. Learn the basic syntax and structure of a Move module.",
+    description: "Your first steps in the Move language. Learn the basic syntax.",
     difficulty: "Beginner",
     duration: "15 min",
+    category: "Basics",
     content: `
 # Hello Move
 
 Welcome to your first Move lesson! In this tutorial, we'll write a simple "Hello World" style module.
-
-## What is Move?
-
-Move is a programmable platform for blockchains. It is safe, verifiable, and designed for smart contracts.
 
 ## The Module Structure
 
@@ -37,16 +56,15 @@ module 0x1::HelloWorld {
 1. **Address**: Modules are published to an address (e.g., \`0x1\`).
 2. **Functions**: \`public fun\` defines a function that can be called from outside.
 3. **Strings**: Move has a standard library for string handling.
-
-Try editing the code in the editor to the right!
     `
   },
   {
     id: "basic-coin",
     title: "Create a Coin",
-    description: "Learn how to implement a basic fungible token (Coin) standard in Move.",
+    description: "Learn how to implement a basic fungible token.",
     difficulty: "Intermediate",
     duration: "30 min",
+    category: "Basics",
     content: `
 # Create a Basic Coin
 
@@ -65,20 +83,8 @@ module 0x1::MyCoin {
     public fun mint(amount: u64): Coin {
         Coin { value: amount }
     }
-
-    public fun value(c: &Coin): u64 {
-        c.value
-    }
-
-    public fun burn(c: Coin) {
-        let Coin { value: _ } = c;
-    }
 }
 \`\`\`
-
-## Resources
-
-Notice the \`has key, store\` capabilities. This defines how the struct can be used.
     `
   },
   {
@@ -87,41 +93,55 @@ Notice the \`has key, store\` capabilities. This defines how the struct can be u
     description: "Build a simple NFT collection and gallery module.",
     difficulty: "Intermediate",
     duration: "45 min",
+    category: "Advanced",
     content: "# NFT Gallery\n\nComing soon..."
   },
   {
     id: "defi-swap",
     title: "DeFi Swap",
-    description: "Understand the mechanics of a simple automated market maker (AMM).",
+    description: "Understand the mechanics of a simple AMM.",
     difficulty: "Advanced",
     duration: "60 min",
+    category: "Advanced",
     content: "# DeFi Swap\n\nComing soon..."
   }
 ];
 
 export const mockStarters: Starter[] = [
   {
-    id: "basic-template",
-    title: "Basic Move Template",
-    description: "A minimal setup with a Hello World module and test scripts.",
-    tags: ["Beginner", "Scaffold"]
+    id: "hello-blockchain",
+    title: "Hello Blockchain Starter",
+    description: "A hello world Move Module template you can fork to easily build, compile, and deploy Move Modules on the Movement Network Testnet.",
+    tags: ["Move", "Starter", "CLI"]
   },
   {
-    id: "erc20-token",
-    title: "Fungible Token (ERC20-like)",
-    description: "A complete implementation of a fungible token with mint, burn, and transfer.",
-    tags: ["DeFi", "Token"]
+    id: "movement-pixel-canvas",
+    title: "Movement Pixel Canvas",
+    description: "A collaborative on-chain canvas where anyone can place colored pixels to create shared artwork on Movement blockchain.",
+    tags: ["Move", "Game", "React"]
   },
   {
-    id: "simple-nft",
-    title: "Simple NFT Collection",
-    description: "Standard NFT implementation with metadata and minting logic.",
-    tags: ["NFT", "Digital Assets"]
+    id: "move-slayers",
+    title: "Move Slayers",
+    description: "A complete RPG game template for the Movement Network, featuring heroes, enemies, inventory, combat, and leveling systems.",
+    tags: ["Move", "Game", "RPG"]
   },
   {
-    id: "counter-app",
-    title: "On-Chain Counter",
-    description: "A simple dApp that increments a counter on-chain. Great for testing frontend integration.",
-    tags: ["Fullstack", "React"]
+    id: "movement-uniswap-v2",
+    title: "Movement Uniswap V2",
+    description: "A complete, production-ready Automated Market Maker (AMM) implementation built for Movement.",
+    tags: ["Move", "DeFi", "AMM"]
+  },
+  {
+    id: "document-management",
+    title: "Document Management Module",
+    description: "Decentralized document management system enabling secure document upload, sharing, and digital signing.",
+    tags: ["Move", "Smart Contract"]
+  },
+  {
+    id: "vesting-contract",
+    title: "Vesting Contract",
+    description: "Decentralized token vesting contract enabling time-locked token distribution with cliff periods.",
+    tags: ["Move", "Vesting", "Token"]
   }
 ];
