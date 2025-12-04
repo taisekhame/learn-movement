@@ -55,18 +55,18 @@ export function Navbar() {
         <div className="md:hidden">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-primary">
+              <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] border-l border-primary bg-black p-0">
-              <div className="flex flex-col gap-6 p-8 mt-8">
+            <SheetContent side="right" className="w-[85vw] max-w-[300px] border-l border-primary bg-black p-0">
+              <div className="flex flex-col gap-6 p-8 mt-12">
                 <NavItems />
-                <div className="flex flex-col gap-4 mt-4">
-                  <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-black rounded-none">
+                <div className="flex flex-col gap-4 mt-4 pt-4 border-t border-primary/20">
+                  <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-black rounded-none h-12 uppercase font-bold">
                     Sign In
                   </Button>
-                  <Button className="w-full bg-primary text-black hover:bg-white rounded-none">
+                  <Button className="w-full bg-primary text-black hover:bg-white rounded-none h-12 uppercase font-bold">
                     Get Started
                   </Button>
                 </div>

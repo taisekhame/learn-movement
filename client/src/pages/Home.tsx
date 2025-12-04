@@ -21,29 +21,29 @@ export default function Home() {
           </div>
 
           <div className="container px-4 md:px-6 relative z-10">
-            <div className="max-w-3xl space-y-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 border border-primary text-primary text-sm font-mono font-bold uppercase tracking-wider bg-primary/10">
+            <div className="max-w-3xl space-y-6 md:space-y-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1 border border-primary text-primary text-xs md:text-sm font-mono font-bold uppercase tracking-wider bg-primary/10">
                 <span className="h-2 w-2 bg-primary animate-pulse" />
                 v1.0 Live on Testnet
               </div>
               
-              <h1 className="text-6xl md:text-8xl font-extrabold tracking-tighter leading-none uppercase">
+              <h1 className="text-5xl sm:text-6xl md:text-8xl font-extrabold tracking-tighter leading-none uppercase">
                 Build on <br />
                 <span className="text-primary">Movement</span>
               </h1>
               
-              <p className="text-xl md:text-2xl text-gray-400 leading-relaxed max-w-xl font-light">
+              <p className="text-lg md:text-2xl text-gray-400 leading-relaxed max-w-xl font-light">
                 Master the Move language. Build secure smart contracts. Join the fastest growing ecosystem.
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
+              <div className="flex flex-col sm:flex-row gap-4 pt-4 w-full sm:w-auto">
                 <Link href="/learn">
-                  <Button size="lg" className="text-lg px-8 h-16 bg-primary text-black hover:bg-white hover:text-black rounded-none border-0 font-bold uppercase tracking-wide">
+                  <Button size="lg" className="w-full sm:w-auto text-lg px-8 h-14 md:h-16 bg-primary text-black hover:bg-white hover:text-black rounded-none border-0 font-bold uppercase tracking-wide">
                     Start Learning <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
                 </Link>
                 <Link href="/starters">
-                  <Button variant="outline" size="lg" className="text-lg px-8 h-16 border-2 border-white text-white hover:bg-white hover:text-black rounded-none bg-transparent font-bold uppercase tracking-wide">
+                  <Button variant="outline" size="lg" className="w-full sm:w-auto text-lg px-8 h-14 md:h-16 border-2 border-white text-white hover:bg-white hover:text-black rounded-none bg-transparent font-bold uppercase tracking-wide">
                     View Starters
                   </Button>
                 </Link>
