@@ -4,8 +4,10 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { useParams, Link } from "wouter";
 import { mockLessons } from "@/lib/mockData";
 import ReactMarkdown from "react-markdown";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { RefreshCw, Upload, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
+import { RefreshCw, Upload, ChevronLeft, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { DocSidebar } from "@/components/layout/DocSidebar";
@@ -68,8 +70,36 @@ export default function Lesson() {
 
                     <h1 className="text-4xl md:text-5xl font-bold mb-6 uppercase tracking-tight">{lesson.title}</h1>
                     
-                    <div className="prose prose-invert prose-lg max-w-none prose-headings:font-bold prose-headings:uppercase prose-headings:tracking-tight prose-p:text-gray-300 prose-a:text-primary prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1 prose-code:py-0.5 prose-code:rounded-sm prose-pre:bg-[#111] prose-pre:border prose-pre:border-white/10">
-                      <ReactMarkdown>{lesson.content}</ReactMarkdown>
+                    <div className="prose prose-invert prose-lg max-w-none prose-headings:font-bold prose-headings:uppercase prose-headings:tracking-tight prose-p:text-gray-300 prose-a:text-primary prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1 prose-code:py-0.5 prose-code:rounded-sm prose-pre:bg-[#111] prose-pre:border prose-pre:border-white/10 prose-pre:p-0">
+                      <ReactMarkdown
+                        components={{
+                          code({ node, inline, className, children, ...props }: any) {
+                            const match = /language-(\w+)/.exec(className || "");
+                            const language = match ? match[1] : null;
+                            
+                            // Map 'move' to 'rust' for highlighting if needed, or just let it fallback
+                            const highlightLang = language === 'move' ? 'rust' : language;
+
+                            return !inline && match ? (
+                              <SyntaxHighlighter
+                                style={vscDarkPlus}
+                                language={highlightLang}
+                                PreTag="div"
+                                customStyle={{ margin: 0, borderRadius: 0, background: '#0a0a0a' }}
+                                {...props}
+                              >
+                                {String(children).replace(/\n$/, "")}
+                              </SyntaxHighlighter>
+                            ) : (
+                              <code className={className} {...props}>
+                                {children}
+                              </code>
+                            );
+                          },
+                        }}
+                      >
+                        {lesson.content}
+                      </ReactMarkdown>
                     </div>
 
                     {/* Navigation Footer */}
@@ -120,14 +150,14 @@ export default function Lesson() {
                      </div>
                    </div>
                    
-                   {/* Replit Embed */}
+                   {/* Replit Embed - Updated to generic bash template for now as no specific Move template exists in docs */}
                    <div className="flex-grow relative">
                      <iframe 
-                       src="https://replit.com/@replit/Nodejs?embed=true" 
+                       src="https://replit.com/@replit/Bash?embed=true" 
                        width="100%" 
                        height="100%" 
                        className="border-0"
-                       title="Replit Embed"
+                       title="Move Playground"
                      />
                    </div>
                  </div>
