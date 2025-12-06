@@ -4,8 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Clock, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link } from "wouter";
 import { Lesson } from "@/lib/types";
+import { useProgress } from "@/lib/auth";
 
 export function LessonCard({ lesson }: { lesson: Lesson }) {
+  const { isLessonCompleted } = useProgress();
+  const completed = isLessonCompleted(lesson.id);
+
   const difficultyColor = {
     Beginner: "border-green-500 text-green-500",
     Intermediate: "border-yellow-500 text-yellow-500",
@@ -19,7 +23,7 @@ export function LessonCard({ lesson }: { lesson: Lesson }) {
           <Badge variant="outline" className={`${difficultyColor[lesson.difficulty]} rounded-none uppercase text-xs tracking-wider bg-transparent font-bold px-2 py-1`}>
             {lesson.difficulty}
           </Badge>
-          {lesson.completed && <CheckCircle2 className="h-5 w-5 text-primary" />}
+          {completed && <CheckCircle2 className="h-5 w-5 text-primary" />}
         </div>
         <CardTitle className="group-hover:text-primary transition-colors text-2xl font-bold uppercase">{lesson.title}</CardTitle>
         <CardDescription className="text-gray-400 line-clamp-2 mt-2">{lesson.description}</CardDescription>
@@ -33,7 +37,7 @@ export function LessonCard({ lesson }: { lesson: Lesson }) {
       <CardFooter className="pt-0">
         <Link href={`/learn/${lesson.id}`} className="w-full">
           <Button className="w-full bg-secondary text-white hover:bg-primary hover:text-black rounded-none uppercase font-bold tracking-wide transition-colors border border-border group-hover:border-primary">
-            Start Lesson <ArrowRight className="ml-2 h-4 w-4" />
+            {completed ? "Review" : "Start"} Lesson <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </Link>
       </CardFooter>
