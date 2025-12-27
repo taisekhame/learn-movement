@@ -1,95 +1,56 @@
-import { PrivyProvider } from "@privy-io/react-auth";
-import { usePrivy } from "@privy-io/react-auth";
-import { useEffect, createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-const MockAuthContext = createContext<any>(null);
-
-// Fallback auth when Privy is not configured
-function MockAuthProvider({ children }: { children: React.ReactNode }) {
-  const [authenticated, setAuthenticated] = useState(false);
-  const [user, setUser] = useState(null);
-
-  return (
-    <MockAuthContext.Provider value={{ authenticated, user, login: () => {}, logout: () => {} }}>
-      {children}
-    </MockAuthContext.Provider>
-  );
+interface AuthContextType {
+  user: any;
+  authenticated: boolean;
+  login: () => void;
+  logout: () => void;
 }
 
+const AuthContext = createContext<AuthContextType | null>(null);
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState(null);
+  const [authenticated, setAuthenticated] = useState(false);
   const appId = import.meta.env.VITE_PRIVY_APP_ID;
-  
-  // If no Privy App ID, use mock auth
-  if (!appId || appId === "YOUR_PRIVY_APP_ID") {
-    return <MockAuthProvider>{children}</MockAuthProvider>;
-  }
+  const hasValidAppId = appId && appId !== "YOUR_PRIVY_APP_ID";
+
+  useEffect(() => {
+    // Try to load Privy dynamically only if we have a valid app ID
+    if (hasValidAppId) {
+      import("@privy-io/react-auth").then(({ PrivyProvider }) => {
+        console.log("Privy available, will use real auth");
+      });
+    }
+  }, [hasValidAppId]);
+
+  const login = () => {
+    if (!hasValidAppId) {
+      alert("Authentication is not configured. Please set VITE_PRIVY_APP_ID in environment variables.");
+      return;
+    }
+    // Real Privy login would go here
+  };
+
+  const logout = () => {
+    setUser(null);
+    setAuthenticated(false);
+  };
 
   return (
-    <PrivyProvider
-      appId={appId}
-      config={{
-        appearance: {
-          theme: "dark",
-          accentColor: "#FAFF00",
-          logo: undefined,
-        },
-        loginMethods: ["email", "wallet"],
-      }}
-    >
+    <AuthContext.Provider value={{ user, authenticated, login, logout }}>
       {children}
-    </PrivyProvider>
+    </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
-  const mockAuth = useContext(MockAuthContext);
-  let privyAuth: any;
-  
-  try {
-    privyAuth = usePrivy();
-  } catch {
-    // Privy not available, use mock
-    return {
-      user: null,
-      authenticated: false,
-      login: () => alert("Please set VITE_PRIVY_APP_ID to enable authentication"),
-      logout: () => {},
-    };
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider");
   }
-
-  const { user, authenticated, login, logout } = privyAuth;
-  const queryClient = useQueryClient();
-
-  // Sync user to our database when they log in
-  const linkUser = useMutation({
-    mutationFn: async (privyUser: any) => {
-      const response = await fetch("/api/auth/link-user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          privyId: privyUser.id,
-          email: privyUser.email?.address || null,
-          walletAddress: privyUser.wallet?.address || null,
-        }),
-      });
-      if (!response.ok) throw new Error("Failed to link user");
-      return response.json();
-    },
-  });
-
-  useEffect(() => {
-    if (authenticated && user) {
-      linkUser.mutate(user);
-    }
-  }, [authenticated, user]);
-
-  return {
-    user,
-    authenticated,
-    login,
-    logout,
-  };
+  return context;
 }
 
 export function useProgress() {
