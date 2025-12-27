@@ -1,11 +1,29 @@
 import { PrivyProvider } from "@privy-io/react-auth";
 import { usePrivy } from "@privy-io/react-auth";
-import { useEffect } from "react";
+import { useEffect, createContext, useContext, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+const MockAuthContext = createContext<any>(null);
+
+// Fallback auth when Privy is not configured
+function MockAuthProvider({ children }: { children: React.ReactNode }) {
+  const [authenticated, setAuthenticated] = useState(false);
+  const [user, setUser] = useState(null);
+
+  return (
+    <MockAuthContext.Provider value={{ authenticated, user, login: () => {}, logout: () => {} }}>
+      {children}
+    </MockAuthContext.Provider>
+  );
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // This will need to be replaced with your actual Privy App ID
-  const appId = import.meta.env.VITE_PRIVY_APP_ID || "YOUR_PRIVY_APP_ID";
+  const appId = import.meta.env.VITE_PRIVY_APP_ID;
+  
+  // If no Privy App ID, use mock auth
+  if (!appId || appId === "YOUR_PRIVY_APP_ID") {
+    return <MockAuthProvider>{children}</MockAuthProvider>;
+  }
 
   return (
     <PrivyProvider
@@ -25,7 +43,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAuth() {
-  const { user, authenticated, login, logout } = usePrivy();
+  const mockAuth = useContext(MockAuthContext);
+  let privyAuth: any;
+  
+  try {
+    privyAuth = usePrivy();
+  } catch {
+    // Privy not available, use mock
+    return {
+      user: null,
+      authenticated: false,
+      login: () => alert("Please set VITE_PRIVY_APP_ID to enable authentication"),
+      logout: () => {},
+    };
+  }
+
+  const { user, authenticated, login, logout } = privyAuth;
   const queryClient = useQueryClient();
 
   // Sync user to our database when they log in
@@ -60,7 +93,7 @@ export function useAuth() {
 }
 
 export function useProgress() {
-  const { user, authenticated } = usePrivy();
+  const { user, authenticated } = useAuth();
   const queryClient = useQueryClient();
 
   const { data: progress = [], isLoading } = useQuery({
