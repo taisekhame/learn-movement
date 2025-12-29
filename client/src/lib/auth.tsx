@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface AuthContextType {
@@ -6,42 +7,63 @@ interface AuthContextType {
   authenticated: boolean;
   login: () => void;
   logout: () => void;
+  walletAddress?: string;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState(null);
-  const [authenticated, setAuthenticated] = useState(false);
-  const appId = import.meta.env.VITE_PRIVY_APP_ID;
-  const hasValidAppId = appId && appId !== "YOUR_PRIVY_APP_ID";
+function AuthProviderInner({ children }: { children: ReactNode }) {
+  const { user, authenticated, login, logout } = usePrivy();
+  const queryClient = useQueryClient();
+
+  // Sync user to database when authenticated
+  const linkUserMutation = useMutation({
+    mutationFn: async (privyUser: any) => {
+      const response = await fetch("/api/auth/link-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          privyId: privyUser.id,
+          email: privyUser.email?.address || null,
+          walletAddress: privyUser.wallet?.address || null,
+        }),
+      });
+      if (!response.ok) throw new Error("Failed to link user");
+      return response.json();
+    },
+  });
 
   useEffect(() => {
-    // Try to load Privy dynamically only if we have a valid app ID
-    if (hasValidAppId) {
-      import("@privy-io/react-auth").then(({ PrivyProvider }) => {
-        console.log("Privy available, will use real auth");
-      });
+    if (authenticated && user) {
+      linkUserMutation.mutate(user);
     }
-  }, [hasValidAppId]);
+  }, [authenticated, user]);
 
-  const login = () => {
-    if (!hasValidAppId) {
-      alert("Authentication is not configured. Please set VITE_PRIVY_APP_ID in environment variables.");
-      return;
-    }
-    // Real Privy login would go here
-  };
-
-  const logout = () => {
-    setUser(null);
-    setAuthenticated(false);
-  };
+  const walletAddress = user?.wallet?.address;
 
   return (
-    <AuthContext.Provider value={{ user, authenticated, login, logout }}>
+    <AuthContext.Provider value={{ user, authenticated, login, logout, walletAddress }}>
       {children}
     </AuthContext.Provider>
+  );
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const appId = import.meta.env.VITE_PRIVY_APP_ID || "cmjr4ih340021l20cgc5tf7m4";
+
+  return (
+    <PrivyProvider
+      appId={appId}
+      config={{
+        appearance: {
+          theme: "dark",
+          accentColor: "#FAFF00",
+        },
+        loginMethods: ["email", "wallet"],
+      }}
+    >
+      <AuthProviderInner>{children}</AuthProviderInner>
+    </PrivyProvider>
   );
 }
 
