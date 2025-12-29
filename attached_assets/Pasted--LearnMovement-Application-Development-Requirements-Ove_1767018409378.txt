@@ -1,0 +1,257 @@
+# LearnMovement Application - Development Requirements
+
+## Overview
+Build a Movement blockchain learning platform with four main tabs: Learn, Starters, Playground, and Testnet. Users must sign in via Privy to access features, with optional testnet token acquisition for smart contract deployment.
+
+---
+
+## 1. Authentication & Onboarding
+
+### 1.1 Privy Integration
+- **Landing Page**: Users land on the homepage (images 1-2) with "START LEARNING" and "VIEW STARTERS" buttons
+- **Access Control**: When users attempt to access any tab (Learn, Starters, Playground, Testnet) without being signed in:
+  - Display a modal prompting Privy sign-in
+  - Provide "SIGN IN" button in header
+  - Block access until authenticated
+- **Post Sign-in**: After successful Privy authentication, grant access to all tabs
+
+### 1.2 Testnet Token Management
+- **No automatic faucet integration** - manual process only
+- **Low Balance Detection**: When user attempts to deploy/compile and has insufficient gas tokens:
+  - Show modal: "Insufficient testnet tokens. Get tokens to continue."
+  - Provide button: "Get Testnet Tokens"
+  - Redirect to: https://faucet.movementnetwork.xyz/
+- **No API integration needed** for faucet
+
+---
+
+## 2. Tab Structure & Behavior
+
+### 2.1 LEARN Tab (Documentation Only)
+
+**Current State**: Has sidebar navigation + content area + embedded IDE (image 3)
+
+**Required Changes**:
+- **Remove**: The right-side IDE panel entirely
+- **Keep**: 
+  - Left sidebar with documentation navigation (Getting Started, Basics, Advanced sections)
+  - Center content area for lesson content
+- **Layout**: Two-column layout (sidebar + content), no code editor
+
+**State Persistence**:
+- Save to `localStorage`: Current lesson + exact scroll position
+- On tab switch: Preserve state
+- On return: Restore exact scroll position and open lesson
+
+### 2.2 STARTERS Tab
+
+**Current State**: Already satisfactory (image 5 - Builder Kits showcase)
+
+**Required Changes**:
+- Update any broken/invalid links
+- Otherwise, keep as-is
+
+### 2.3 PLAYGROUND Tab (Browser-based IDE)
+
+**Current State**: Not working properly (image 4 shows error)
+
+**Required Changes - Build a full code editor**:
+
+#### Editor Configuration
+- **Editor Library**: Monaco Editor or CodeMirror
+- **Layout**: Full-screen editor with console panel (similar to the removed Learn tab IDE)
+- **File Management**: Single file editing only (no create/delete/rename)
+- **Default File**: `main.move` with basic Move template
+
+#### Editor Features
+✅ **Must Have**:
+- Syntax highlighting for Move language
+- Line numbers
+- Code folding
+- Error highlighting (from API response)
+- Console/output panel below editor
+
+❌ **Not Required**:
+- Auto-completion
+- Multiple file support
+- File tree/explorer
+
+#### UI Components
+1. **Top Bar**:
+   - File name display: `main.move`
+   - "RESET" button (clear editor)
+   - "DEPLOY" button (compile & deploy)
+
+2. **Editor Area**: 
+   - Main code editor (70% height)
+   - Console panel (30% height, collapsible)
+
+3. **Console Panel**:
+   - Show compilation status: "Compiling..." → "Success" or "Error"
+   - Display API response logs
+   - Clear button for console
+
+#### Deployment Flow
+1. User writes Move code in editor
+2. Clicks "DEPLOY" button
+3. **Balance Check**: Verify user has sufficient gas tokens
+   - If insufficient: Show modal → redirect to faucet
+   - If sufficient: Proceed to step 4
+4. Send code to backend API:
+   ```json
+   {
+     "code": "module 0x1::HelloWorld { ... }"
+   }
+   ```
+5. Show "Compiling..." in console
+6. Receive API response:
+   - Success: Display success message + logs
+   - Error: Display error message + logs with error highlighting in editor
+
+**State Persistence**:
+- Save to `localStorage`: Editor content, console logs
+- On tab switch: Preserve code and console state
+- On return: Restore editor content and console
+
+### 2.4 TESTNET Tab (Explorer)
+
+**Current State**: Already functional as frontend-only (image 6)
+
+**Required Changes**:
+- Keep as-is (search functionality + recent transactions display)
+- Frontend-only implementation acceptable
+
+---
+
+## 3. State Management Requirements
+
+### 3.1 Tab Persistence Strategy
+- **Storage Method**: `localStorage` for cross-session persistence
+- **Per-Tab Storage**:
+  ```javascript
+  {
+    "learn": {
+      "currentLesson": "hello-move",
+      "scrollPosition": 450
+    },
+    "playground": {
+      "editorContent": "module 0x1::...",
+      "consoleOutput": ["Compiling...", "Success!"]
+    },
+    "testnet": {
+      "searchHistory": ["0x123..."]
+    }
+  }
+  ```
+
+### 3.2 Navigation Behavior
+- Switching tabs does NOT reload/reset state
+- Each tab maintains its state independently
+- Use React state management (Context/Redux) + localStorage sync
+
+---
+
+## 4. Technical Specifications
+
+### 4.1 Code Editor (Playground)
+- **Library**: Monaco Editor (recommended) or CodeMirror
+- **Language**: Move syntax highlighting
+- **Theme**: Dark theme (match app design)
+- **Height**: Responsive (70% editor, 30% console on desktop)
+
+### 4.2 API Integration
+- **Endpoint**: Your existing backend API
+- **Request Format**:
+  ```json
+  {
+    "code": "string - raw Move code"
+  }
+  ```
+- **Response Format** (assumed):
+  ```json
+  {
+    "status": "success" | "error",
+    "message": "string",
+    "logs": ["array of log strings"],
+    "errors": [
+      {
+        "line": 10,
+        "message": "syntax error"
+      }
+    ]
+  }
+  ```
+
+### 4.3 User Wallet Info
+- **Source**: Privy authentication provides wallet address
+- **Display**: Show user's wallet address in header after sign-in
+- **Balance Check**: Query wallet balance before deployment
+
+---
+
+## 5. UI/UX Requirements
+
+### 5.1 Modals
+1. **Sign In Modal**: Triggered when unauthenticated user tries to access tabs
+2. **Insufficient Balance Modal**: Triggered when user lacks gas tokens
+   - Message: "You need testnet tokens to deploy contracts"
+   - Button: "Get Tokens" → Opens https://faucet.movementnetwork.xyz/
+
+### 5.2 Loading States
+- Show loading indicators during:
+  - Privy authentication
+  - Code compilation
+  - API requests
+
+### 5.3 Error Handling
+- Display user-friendly error messages for:
+  - Authentication failures (unlikely but handle gracefully)
+  - API errors
+  - Network issues
+  - Compilation errors (highlight in editor)
+
+---
+
+## 6. Implementation Priority
+
+### Phase 1 (Critical)
+1. Privy authentication integration
+2. Remove IDE from Learn tab
+3. Build Playground tab with Monaco editor
+4. Implement localStorage state persistence
+
+### Phase 2 (Important)
+1. Wallet balance checking
+2. Insufficient balance modal + faucet redirect
+3. API integration for code compilation
+4. Error highlighting in editor
+
+### Phase 3 (Polish)
+1. Update Starters tab links
+2. Improve console panel UX
+3. Add loading states
+4. Test cross-tab navigation
+
+---
+
+## 7. Testing Checklist
+
+- [ ] User can sign in with Privy
+- [ ] Unauthenticated users are blocked from tabs
+- [ ] Learn tab shows only documentation (no IDE)
+- [ ] Learn tab remembers scroll position across sessions
+- [ ] Playground editor persists code across tab switches
+- [ ] Deploy button checks wallet balance
+- [ ] Low balance triggers faucet redirect
+- [ ] Code compiles and shows results in console
+- [ ] Errors highlight in editor
+- [ ] Testnet tab displays transactions
+- [ ] All tabs maintain state independently
+
+---
+
+## Notes
+- Backend API is already built - frontend sends JSON, receives compilation results
+- Faucet integration is manual redirect only (no API)
+- State persistence uses localStorage for cross-session memory
+- Single file editing in Playground (no file management needed)
